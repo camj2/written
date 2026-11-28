@@ -1,0 +1,7 @@
+reorder_imports = false
+reorder_modules = false
+max_width = 100
+tab_spaces = 2
+newline_style = "Unix"
+fn_args_layout = "Compressed"
+use_small_heuristics = "Off"
