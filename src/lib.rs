@@ -7,27 +7,22 @@ pub use stats::{DiskStats, ProcDiskStats, SectorSize};
 use bytesize::ByteSize;
 
 pub fn bytes_written() -> Result<()> {
-    for block_device in ProcDiskStats::get()? {
-        if block_device.is_loop() {
-            continue;
-        }
-        if let Ok(bytes) = block_device.bytes_written() {
-            println!("{}: {}", block_device, ByteSize(bytes));
-        }
-    }
-
+    ProcDiskStats::parse()?
+        .filter(|b| !b.is_loop())
+        .for_each(|b| println!("{}: {}", b, ByteSize(b.bytes_written())));
     Ok(())
 }
 
 pub fn bytes_read() -> Result<()> {
-    for block_device in ProcDiskStats::get()? {
-        if block_device.is_loop() {
-            continue;
-        }
-        if let Ok(bytes) = block_device.bytes_read() {
-            println!("{}: {}", block_device, ByteSize(bytes));
-        }
-    }
+    ProcDiskStats::parse()?
+        .filter(|b| !b.is_loop())
+        .for_each(|b| println!("{}: {}", b, ByteSize(b.bytes_read())));
+    Ok(())
+}
 
+pub fn bytes_discarded() -> Result<()> {
+    ProcDiskStats::parse()?
+        .filter(|b| !b.is_loop())
+        .for_each(|b| println!("{}: {}", b, ByteSize(b.bytes_discarded())));
     Ok(())
 }

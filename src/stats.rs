@@ -6,11 +6,12 @@ use std::fmt;
 use std::fs;
 use std::ops;
 
-pub const PROC_DISKSTATS: &'static str = "/proc/diskstats";
+pub const PROC_DISKSTATS_PATH: &'static str = "/proc/diskstats";
+pub const PROC_DISKSTATS_SECTOR_SIZE: u64 = 512;
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct ProcDiskStats {
-    pub stats: Vec<DiskStats>,
+    stats: Vec<DiskStats>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -89,14 +90,14 @@ impl ProcDiskStats {
         Self::default()
     }
 
-    pub fn get() -> Result<Self> {
+    pub fn parse() -> Result<Self> {
         let mut stats = Self::new();
         stats.parse_proc()?;
         Ok(stats)
     }
 
     pub fn parse_proc(&mut self) -> Result<()> {
-        fs::read_to_string(PROC_DISKSTATS)?
+        fs::read_to_string(PROC_DISKSTATS_PATH)?
             .lines()
             .into_iter()
             .rev()
@@ -115,20 +116,16 @@ impl DiskStats {
         self.major_device_number == 7
     }
 
-    pub fn bytes_written(&self) -> Result<u64> {
-        let sector_size = SectorSize::device(self.device_name.as_str())?;
-
-        let bytes: u64 = sector_size * self.sectors_written;
-
-        Ok(bytes)
+    pub fn bytes_written(&self) -> u64 {
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_written
     }
 
-    pub fn bytes_read(&self) -> Result<u64> {
-        let sector_size = SectorSize::device(self.device_name.as_str())?;
+    pub fn bytes_read(&self) -> u64 {
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_read
+    }
 
-        let bytes: u64 = sector_size * self.sectors_read;
-
-        Ok(bytes)
+    pub fn bytes_discarded(&self) -> u64 {
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_discarded
     }
 
     pub fn new() -> Self {
