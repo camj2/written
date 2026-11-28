@@ -5,21 +5,10 @@ use std::result;
 pub type Result<T> = result::Result<T, Error>;
 
 pub enum Error {
-    IOError(std::io::Error),
-    ParseIntError(std::num::ParseIntError),
+    ReadError,
+    ParseIntError,
     MissingField,
-}
-
-impl From<std::io::Error> for Error {
-    fn from(e: std::io::Error) -> Self {
-        Self::IOError(e)
-    }
-}
-
-impl From<std::num::ParseIntError> for Error {
-    fn from(e: std::num::ParseIntError) -> Self {
-        Self::ParseIntError(e)
-    }
+    SectorSizeError,
 }
 
 impl error::Error for Error {}
@@ -27,9 +16,10 @@ impl error::Error for Error {}
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Self::IOError(e) => write!(f, "{}", e),
-            Self::ParseIntError(e) => write!(f, "{}", e),
+            Self::ReadError => write!(f, "File should exist."),
+            Self::ParseIntError => write!(f, "Value not an integer."),
             Self::MissingField => write!(f, "Missing field."),
+            Self::SectorSizeError => write!(f, "Device not found."),
         }
     }
 }

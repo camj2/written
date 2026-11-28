@@ -1,24 +1,25 @@
-# written
+# bytes_written
 
-Display disk write total (Linux).
+Process and display I/O stats from `/proc/diskstats`.
 
-## TO-DO:
-
-* Use box dyn type for all 20 /proc/diskstats fields
-* Use From and or FromStr method
-* Use Iter and or IntoIter method (see diskstats.rs below)
-* Use [u64; 17] for io_stats fields, or, box type like above
-* Add clap support '-r' option for disk read total, consider supporting other fields
-* https://github.com/FritsHoogland/proc_sys_parser/blob/main/src/diskstats.rs
+* `bytes_written`
+* `bytes_read`
+* `bytes_discarded`
 
 ## Usage
 
 ```sh
-$ written
-nvme2n1: 20.4 MiB
-nvme1n1: 101.9 MiB
-nvme0n1: 176.7 MiB
+$ bytes_written
+nvme0n1: 322.3 MiB
+nvme0n1p1: 1.0 KiB
+nvme0n1p2: 175.4 MiB
+nvme0n1p3: 146.9 MiB
+nvme2n1: 2.0 MiB
+nvme2n1p1: 2.0 MiB
+nvme1n1: 2.0 MiB
+nvme1n1p1: 2.0 MiB
 sda: 2.0 MiB
+sda1: 2.0 MiB
 ```
 
 ## LICENSE

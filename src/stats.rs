@@ -7,14 +7,14 @@ use std::fs;
 use std::ops;
 
 pub const PROC_DISKSTATS_PATH: &'static str = "/proc/diskstats";
-pub const PROC_DISKSTATS_SECTOR_SIZE: u64 = 512;
+pub const DISKSTATS_SECTOR_SIZE: u64 = 512;
 
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Default)]
 pub struct ProcDiskStats {
     stats: Vec<DiskStats>,
 }
 
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Default)]
 pub struct DiskStats {
     pub major_device_number: u64,                  // Field 1
     pub minor_device_number: u64,                  // Field 2
@@ -38,7 +38,7 @@ pub struct DiskStats {
     pub milliseconds_spent_flushing: u64,          // Field 20
 }
 
-#[derive(Debug, Default, Clone, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Default)]
 pub struct SectorSize {
     pub logical_block_size: u64,
     pub physical_block_size: u64,
@@ -67,16 +67,27 @@ impl ops::Mul<u64> for SectorSize {
 }
 
 impl SectorSize {
+    pub fn new(logical_block_size: u64, physical_block_size: u64) -> Self {
+        Self {
+            logical_block_size,
+            physical_block_size,
+        }
+    }
+
     pub fn device(s: &str) -> Result<Self> {
         let logical_block_size: u64 =
-            fs::read_to_string(format!("/sys/block/{s}/queue/logical_block_size").as_str())?
+            fs::read_to_string(format!("/sys/block/{s}/queue/logical_block_size"))
+                .map_err(|_| Error::SectorSizeError)?
                 .trim()
-                .parse()?;
+                .parse()
+                .map_err(|_| Error::SectorSizeError)?;
 
         let physical_block_size: u64 =
-            fs::read_to_string(format!("/sys/block/{s}/queue/physical_block_size").as_str())?
+            fs::read_to_string(format!("/sys/block/{s}/queue/physical_block_size"))
+                .map_err(|_| Error::SectorSizeError)?
                 .trim()
-                .parse()?;
+                .parse()
+                .map_err(|_| Error::SectorSizeError)?;
 
         Ok(Self {
             logical_block_size,
@@ -91,13 +102,14 @@ impl ProcDiskStats {
     }
 
     pub fn parse() -> Result<Self> {
-        let mut stats = Self::new();
-        stats.parse_proc()?;
-        Ok(stats)
+        let mut p = Self::new();
+        p.parse_proc()?;
+        Ok(p)
     }
 
     pub fn parse_proc(&mut self) -> Result<()> {
-        fs::read_to_string(PROC_DISKSTATS_PATH)?
+        fs::read_to_string(PROC_DISKSTATS_PATH)
+            .map_err(|_| Error::ReadError)?
             .lines()
             .into_iter()
             .rev()
@@ -117,48 +129,117 @@ impl DiskStats {
     }
 
     pub fn bytes_written(&self) -> u64 {
-        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_written
+        DISKSTATS_SECTOR_SIZE * self.sectors_written
     }
 
     pub fn bytes_read(&self) -> u64 {
-        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_read
+        DISKSTATS_SECTOR_SIZE * self.sectors_read
     }
 
     pub fn bytes_discarded(&self) -> u64 {
-        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_discarded
-    }
-
-    pub fn new() -> Self {
-        Self::default()
+        DISKSTATS_SECTOR_SIZE * self.sectors_discarded
     }
 
     pub fn from_str(s: &str) -> Result<Self> {
         let mut fields = s.split_whitespace();
 
         Ok(Self {
-            major_device_number: fields.next().ok_or(Error::MissingField)?.parse()?,
-            minor_device_number: fields.next().ok_or(Error::MissingField)?.parse()?,
+            major_device_number: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            minor_device_number: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
             device_name: fields.next().ok_or(Error::MissingField)?.to_string(),
-            reads_completed: fields.next().ok_or(Error::MissingField)?.parse()?,
-            reads_merged: fields.next().ok_or(Error::MissingField)?.parse()?,
-            sectors_read: fields.next().ok_or(Error::MissingField)?.parse()?,
-            milliseconds_spent_reading: fields.next().ok_or(Error::MissingField)?.parse()?,
-            writes_completed: fields.next().ok_or(Error::MissingField)?.parse()?,
-            writes_merged: fields.next().ok_or(Error::MissingField)?.parse()?,
-            sectors_written: fields.next().ok_or(Error::MissingField)?.parse()?,
-            milliseconds_spent_writing: fields.next().ok_or(Error::MissingField)?.parse()?,
-            io_currently_in_progress: fields.next().ok_or(Error::MissingField)?.parse()?,
-            milliseconds_spent_doing_io: fields.next().ok_or(Error::MissingField)?.parse()?,
+            reads_completed: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            reads_merged: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            sectors_read: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            milliseconds_spent_reading: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            writes_completed: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            writes_merged: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            sectors_written: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            milliseconds_spent_writing: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            io_currently_in_progress: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            milliseconds_spent_doing_io: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
             weighted_milliseconds_spent_doing_io: fields
                 .next()
                 .ok_or(Error::MissingField)?
-                .parse()?,
-            discards_completed: fields.next().ok_or(Error::MissingField)?.parse()?,
-            discards_merged: fields.next().ok_or(Error::MissingField)?.parse()?,
-            sectors_discarded: fields.next().ok_or(Error::MissingField)?.parse()?,
-            milliseconds_spent_discarding: fields.next().ok_or(Error::MissingField)?.parse()?,
-            flush_requests_completed: fields.next().ok_or(Error::MissingField)?.parse()?,
-            milliseconds_spent_flushing: fields.next().ok_or(Error::MissingField)?.parse()?,
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            discards_completed: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            discards_merged: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            sectors_discarded: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            milliseconds_spent_discarding: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            flush_requests_completed: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
+            milliseconds_spent_flushing: fields
+                .next()
+                .ok_or(Error::MissingField)?
+                .parse()
+                .map_err(|_| Error::ParseIntError)?,
         })
     }
 }

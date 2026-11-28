@@ -6,6 +6,9 @@ pub use stats::{DiskStats, ProcDiskStats, SectorSize};
 
 use bytesize::ByteSize;
 
+// Future: Use function closures instead.
+// pub fn process() -> Result<()> {}
+
 pub fn bytes_written() -> Result<()> {
     ProcDiskStats::parse()?
         .filter(|b| !b.is_loop())
