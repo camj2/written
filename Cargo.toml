@@ -1,6 +1,6 @@
 [package]
 name = "bytes_written"
-version = "0.3.0"
+version = "0.2.0"
 description = "Process and display I/O stats."
 authors = ["Cameron Jackson <dev@camj.me>"]
 repository = "https://git.camj.me/written"
