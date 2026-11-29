@@ -3,10 +3,9 @@
 use crate::{Error, Result};
 
 use std::fs;
-use std::ops;
 
-pub const PROC_DISKSTATS_PATH: &'static str = "/proc/diskstats";
-pub const DISKSTATS_SECTOR_SIZE: u64 = 512;
+const PROC_DISKSTATS_PATH: &str = "/proc/diskstats";
+const PROC_DISKSTATS_SECTOR_SIZE: u64 = 512;
 
 #[derive(Debug, PartialEq, Clone, Default)]
 pub struct ProcDiskStats {
@@ -37,55 +36,11 @@ pub struct DiskStats {
     pub milliseconds_spent_flushing: u64,          // Field 20
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
-pub struct SectorSize {
-    pub logical_block_size: u64,
-    pub physical_block_size: u64,
-}
-
 impl Iterator for ProcDiskStats {
     type Item = DiskStats;
 
     fn next(&mut self) -> Option<Self::Item> {
         self.stats.pop()
-    }
-}
-
-impl ops::Mul<u64> for SectorSize {
-    type Output = u64;
-
-    fn mul(self, rhs: u64) -> Self::Output {
-        self.logical_block_size * rhs
-    }
-}
-
-impl SectorSize {
-    pub fn new(logical_block_size: u64, physical_block_size: u64) -> Self {
-        Self {
-            logical_block_size,
-            physical_block_size,
-        }
-    }
-
-    pub fn device(s: &str) -> Result<Self> {
-        let logical_block_size: u64 =
-            fs::read_to_string(format!("/sys/block/{s}/queue/logical_block_size"))
-                .map_err(|_| Error::SectorSizeError)?
-                .trim()
-                .parse()
-                .map_err(|_| Error::ParseIntError)?;
-
-        let physical_block_size: u64 =
-            fs::read_to_string(format!("/sys/block/{s}/queue/physical_block_size"))
-                .map_err(|_| Error::SectorSizeError)?
-                .trim()
-                .parse()
-                .map_err(|_| Error::ParseIntError)?;
-
-        Ok(Self {
-            logical_block_size,
-            physical_block_size,
-        })
     }
 }
 
@@ -122,15 +77,15 @@ impl DiskStats {
     }
 
     pub fn bytes_written(&self) -> u64 {
-        DISKSTATS_SECTOR_SIZE * self.sectors_written
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_written
     }
 
     pub fn bytes_read(&self) -> u64 {
-        DISKSTATS_SECTOR_SIZE * self.sectors_read
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_read
     }
 
     pub fn bytes_discarded(&self) -> u64 {
-        DISKSTATS_SECTOR_SIZE * self.sectors_discarded
+        PROC_DISKSTATS_SECTOR_SIZE * self.sectors_discarded
     }
 
     pub fn from_str(s: &str) -> Result<Self> {

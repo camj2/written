@@ -2,7 +2,7 @@ mod error;
 pub use error::{Error, Result};
 
 mod stats;
-pub use stats::{DiskStats, ProcDiskStats, SectorSize};
+pub use stats::{DiskStats, ProcDiskStats};
 
 use bytesize::ByteSize;
 
@@ -29,11 +29,11 @@ pub fn bytes_discarded() -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    const STATS: &'static str = "1 2 loop0 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20";
+    const PROC_DISKSTATS_LINE: &str = "1 2 loop0 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20";
 
     #[test]
     fn from_str() {
-        let stats = super::DiskStats::from_str(STATS).expect("Line should be valid.");
+        let stats = super::DiskStats::from_str(PROC_DISKSTATS_LINE).unwrap();
 
         assert_eq!(stats.major_device_number, 1);
         assert_eq!(stats.minor_device_number, 2);
@@ -59,26 +59,16 @@ mod tests {
 
     #[test]
     fn bytes_written() {
-        super::bytes_written().expect("Byte count could not be determined.");
+        super::bytes_written().unwrap();
     }
 
     #[test]
     fn bytes_read() {
-        super::bytes_read().expect("Byte count could not be determined.");
+        super::bytes_read().unwrap();
     }
 
     #[test]
     fn bytes_discarded() {
-        super::bytes_discarded().expect("Byte count could not be determined.");
-    }
-
-    #[test]
-    fn sector_size() {
-        let a = super::SectorSize::new(512, 512);
-        let b = super::SectorSize::device("loop0").expect("Device should exist.");
-        let c = super::SectorSize::new(512, 4096);
-
-        assert_eq!(a, b);
-        assert_eq!(c * 8, 4096);
+        super::bytes_discarded().unwrap();
     }
 }

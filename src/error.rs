@@ -8,7 +8,6 @@ pub enum Error {
     ReadError,
     ParseIntError,
     MissingField,
-    SectorSizeError,
 }
 
 impl error::Error for Error {}
@@ -19,7 +18,6 @@ impl fmt::Display for Error {
             Self::ReadError => write!(f, "File should exist."),
             Self::ParseIntError => write!(f, "Value not an integer."),
             Self::MissingField => write!(f, "Missing field."),
-            Self::SectorSizeError => write!(f, "Device not found."),
         }
     }
 }
