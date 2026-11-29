@@ -71,4 +71,14 @@ mod tests {
     fn bytes_discarded() {
         super::bytes_discarded().expect("Byte count could not be determined.");
     }
+
+    #[test]
+    fn sector_size() {
+        let a = super::SectorSize::new(512, 512);
+        let b = super::SectorSize::device("loop0").expect("Device should exist.");
+        let c = super::SectorSize::new(512, 4096);
+
+        assert_eq!(a, b);
+        assert_eq!(c * 8, 4096);
+    }
 }
