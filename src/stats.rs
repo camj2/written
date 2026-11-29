@@ -2,7 +2,6 @@
 
 use crate::{Error, Result};
 
-use std::fmt;
 use std::fs;
 use std::ops;
 
@@ -14,7 +13,7 @@ pub struct ProcDiskStats {
     stats: Vec<DiskStats>,
 }
 
-#[derive(Debug, PartialEq, Clone, Default)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct DiskStats {
     pub major_device_number: u64,                  // Field 1
     pub minor_device_number: u64,                  // Field 2
@@ -38,7 +37,7 @@ pub struct DiskStats {
     pub milliseconds_spent_flushing: u64,          // Field 20
 }
 
-#[derive(Debug, PartialEq, Clone, Default)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub struct SectorSize {
     pub logical_block_size: u64,
     pub physical_block_size: u64,
@@ -49,12 +48,6 @@ impl Iterator for ProcDiskStats {
 
     fn next(&mut self) -> Option<Self::Item> {
         self.stats.pop()
-    }
-}
-
-impl fmt::Display for DiskStats {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", self.device_name)
     }
 }
 
@@ -117,7 +110,7 @@ impl ProcDiskStats {
         Ok(())
     }
 
-    pub fn parse_line(&mut self, s: &str) -> Result<()> {
+    fn parse_line(&mut self, s: &str) -> Result<()> {
         self.stats.push(DiskStats::from_str(s)?);
         Ok(())
     }
