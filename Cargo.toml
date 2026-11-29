@@ -1,7 +1,7 @@
 [package]
 name = "bytes_written"
 version = "0.3.0"
-description = "Display disk write total."
+description = "Process and display I/O stats."
 authors = ["Cameron Jackson <dev@camj.me>"]
 repository = "https://git.camj.me/written"
 license = "MIT"
