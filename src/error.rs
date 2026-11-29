@@ -5,9 +5,21 @@ use std::result;
 pub type Result<T> = result::Result<T, Error>;
 
 pub enum Error {
-    ReadError,
-    ParseIntError,
+    ProcReadError(std::io::Error),
+    ParseIntError(std::num::ParseIntError),
     MissingField,
+}
+
+impl From<std::io::Error> for Error {
+    fn from(e: std::io::Error) -> Self {
+        Error::ProcReadError(e)
+    }
+}
+
+impl From<std::num::ParseIntError> for Error {
+    fn from(e: std::num::ParseIntError) -> Self {
+        Error::ParseIntError(e)
+    }
 }
 
 impl error::Error for Error {}
@@ -15,8 +27,8 @@ impl error::Error for Error {}
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Self::ReadError => write!(f, "File should exist."),
-            Self::ParseIntError => write!(f, "Value not an integer."),
+            Self::ProcReadError(e) => write!(f, "{}", e),
+            Self::ParseIntError(e) => write!(f, "{}", e),
             Self::MissingField => write!(f, "Missing field."),
         }
     }
