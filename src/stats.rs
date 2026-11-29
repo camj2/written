@@ -59,7 +59,6 @@ impl ProcDiskStats {
         fs::read_to_string(PROC_DISKSTATS_PATH)
             .map_err(|_| Error::ReadError)?
             .lines()
-            .into_iter()
             .rev()
             .try_for_each(|s| self.parse_line(s))?;
         Ok(())
