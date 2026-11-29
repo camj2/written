@@ -73,14 +73,14 @@ impl SectorSize {
                 .map_err(|_| Error::SectorSizeError)?
                 .trim()
                 .parse()
-                .map_err(|_| Error::SectorSizeError)?;
+                .map_err(|_| Error::ParseIntError)?;
 
         let physical_block_size: u64 =
             fs::read_to_string(format!("/sys/block/{s}/queue/physical_block_size"))
                 .map_err(|_| Error::SectorSizeError)?
                 .trim()
                 .parse()
-                .map_err(|_| Error::SectorSizeError)?;
+                .map_err(|_| Error::ParseIntError)?;
 
         Ok(Self {
             logical_block_size,
