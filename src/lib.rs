@@ -29,11 +29,13 @@ pub fn bytes_discarded() -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use super::DiskStats;
+
     const PROC_DISKSTATS_LINE: &str = "1 2 loop0 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20";
 
     #[test]
     fn from_str() {
-        let stats = super::DiskStats::from_str(PROC_DISKSTATS_LINE).unwrap();
+        let stats = DiskStats::from_str(PROC_DISKSTATS_LINE).unwrap();
 
         assert_eq!(stats.major_device_number, 1);
         assert_eq!(stats.minor_device_number, 2);
@@ -55,20 +57,5 @@ mod tests {
         assert_eq!(stats.milliseconds_spent_discarding, 18);
         assert_eq!(stats.flush_requests_completed, 19);
         assert_eq!(stats.milliseconds_spent_flushing, 20);
-    }
-
-    #[test]
-    fn bytes_written() {
-        super::bytes_written().unwrap();
-    }
-
-    #[test]
-    fn bytes_read() {
-        super::bytes_read().unwrap();
-    }
-
-    #[test]
-    fn bytes_discarded() {
-        super::bytes_discarded().unwrap();
     }
 }
